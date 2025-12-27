@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Analytics Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            animation: fadeIn 1s;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 50px 40px;
+            background: #f8f9fa;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .metric-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        .metric-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+        
+        .metric-label {
+            color: #666;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .content {
+            padding: 50px 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+            display: inline-block;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 40px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bar-label {
+            width: 120px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .bar-value {
+            flex: 1;
+            height: 35px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .bar-value:hover {
+            transform: scaleX(1.02);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        td {
+            padding: 18px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .rank {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .footer h3 {
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .footer p {
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #4caf50;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Sales Analytics Dashboard</h1>
+            <p>AWS Modern Data Platform - Real-time Insights</p>
+            <div class="status-badge">✓ LIVE</div>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric-card">
+                <div class="metric-icon">💰</div>
+                <div class="metric-value">$247,856</div>
+                <div class="metric-label">Total Revenue</div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">🛒</div>
+                <div class="metric-value">1,000</div>
+                <div class="metric-label">Total Orders</div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">📊</div>
+                <div class="metric-value">$247.86</div>
+                <div class="metric-label">Avg Order Value</div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon">📅</div>
+                <div class="metric-value">30</div>
+                <div class="metric-label">Days of Data</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="grid-2">
+                <div class="section">
+                    <h2>🏆 Top Products</h2>
+                    <div class="chart-container">
+                        <h3>Revenue by Product</h3>
+                        <div class="bar">
+                            <div class="bar-label">Laptop</div>
+                            <div class="bar-value" style="width: 100%;">$85,420</div>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-label">Phone</div>
+                            <div class="bar-value" style="width: 85%;">$72,350</div>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-label">Tablet</div>
+                            <div class="bar-value" style="width: 65%;">$55,230</div>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-label">Monitor</div>
+                            <div class="bar-value" style="width: 45%;">$38,450</div>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-label">Keyboard</div>
+                            <div class="bar-value" style="width: 30%;">$25,680</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>🌍 Regional Sales</h2>
+                    <div class="chart-container">
+                        <h3>Performance by Region</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Country</th>
+                                    <th>Revenue</th>
+                                    <th>Orders</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="rank">1</span></td>
+                                    <td>Egypt</td>
+                                    <td>$89,450</td>
+                                    <td>360</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank">2</span></td>
+                                    <td>UAE</td>
+                                    <td>$76,230</td>
+                                    <td>305</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank">3</span></td>
+                                    <td>Saudi Arabia</td>
+                                    <td>$58,920</td>
+                                    <td>240</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="rank">4</span></td>
+                                    <td>Kuwait</td>
+                                    <td>$23,256</td>
+                                    <td>95</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>👥 Customer Insights</h2>
+                <div class="metrics" style="padding: 30px 0;">
+                    <div class="metric-card">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-value">200</div>
+                        <div class="metric-label">Total Customers</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon">📦</div>
+                        <div class="metric-value">5.0</div>
+                        <div class="metric-label">Avg Orders/Customer</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-icon">💵</div>
+                        <div class="metric-value">$1,239</div>
+                        <div class="metric-label">Customer Lifetime Value</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🎯 Data Pipeline Status</h2>
+                <div class="chart-container">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center;">
+                        <div>
+                            <h3 style="color: #4caf50; font-size: 2.5rem;">✓</h3>
+                            <p style="color: #666; margin-top: 10px;">Bronze Layer<br><strong>Raw Data Ingested</strong></p>
+                        </div>
+                        <div>
+                            <h3 style="color: #4caf50; font-size: 2.5rem;">✓</h3>
+                            <p style="color: #666; margin-top: 10px;">Silver Layer<br><strong>Data Cleaned</strong></p>
+                        </div>
+                        <div>
+                            <h3 style="color: #4caf50; font-size: 2.5rem;">✓</h3>
+                            <p style="color: #666; margin-top: 10px;">Gold Layer<br><strong>Analytics Ready</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <h3>🚀 AWS Modern Data Platform</h3>
+            <p>Built with Python, AWS S3, Pandas & Real-time Analytics</p>
+            <p style="margin-top: 20px; font-size: 0.9rem;">
+                <strong>Tech Stack:</strong> Python 3.12 | AWS S3 | Pandas | AWS Wrangler | Boto3
+            </p>
+        </div>
+    </div>
+</body>
+</html>

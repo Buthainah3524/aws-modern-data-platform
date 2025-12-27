@@ -1,0 +1,30 @@
+# Virtual Environment
+venv/
+*.pyc
+__pycache__/
+
+# Environment variables
+.env
+*.env
+
+# AWS
+.aws/
+
+# IDE
+.vscode/
+.idea/
+
+# Data files
+*.csv
+*.parquet
+*.json
+data/
+
+# Logs
+*.log
+logs/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
